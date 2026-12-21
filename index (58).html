@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All State Workout</title>
+<meta name="claude:search" content="A basketball workout tracker for one player's individual session: shooting, finishing, power moves and ball handling. The player taps through each drill, counts makes with big buttons, runs a one-minute timer for Mikan drills and watches overall progress fill up. Looks like a team practice card on royal blue with a half-court diagram of the five shooting spots. A month calendar logs which days the workout was done or missed, with a streak count and a button to text the log. Also a drill checklist, shooting log or gym workout card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e121a);--ink:light-dark(#0f1420,#eef2fa);--soft:light-dark(#5a6275,#9ba5bb);
+--ball:#1d4fd8;--ballD:#123a9e;--line:light-dark(#dfe5f0,#262d3b);--card:light-dark(#f5f7fc,#171b24);
+--blue:light-dark(#d9480f,#ff8a4c);--done:light-dark(#e8efff,#141d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--ball);color:#fff;padding-block:clamp(24px,4vw,48px)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+h1{font:400 clamp(32px,6vw,52px)/1.05 Graduate,Georgia,serif;margin:0 0 10px}
+.sub{font-size:17px;margin:0 0 20px;color:#e6edff;max-width:34ch}
+.meter{background:rgba(0,0,0,.22);border-radius:99px;height:16px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .3s}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font:600 18px Barlow Condensed,sans-serif}
+.mrow b{font:400 34px Graduate,serif}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hbtns button,.tog{background:rgba(0,0,0,.2);color:#fff;border:2px solid rgba(255,255,255,.55)}
+.tog[aria-pressed=true]{background:#fff;color:var(--ballD);border-color:#fff}
+svg.court{width:100%;height:auto;display:block}
+button{font:700 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font:600 16px Barlow Condensed,sans-serif;padding:8px 12px;border-radius:99px;background:var(--card);white-space:nowrap}
+nav a.full{background:var(--ball);color:#fff}
+main{padding-block:12px 56px}
+section{padding-top:28px;scroll-margin-top:64px}
+h2{font:400 clamp(24px,3.4vw,32px)/1.1 Graduate,serif;margin:0;display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 small{font:600 17px Barlow Condensed,sans-serif;color:var(--soft)}
+.snote{color:var(--soft);margin:4px 0 12px}
+.tag{display:inline-block;font:700 13px Barlow,sans-serif;color:var(--blue);border:1.5px solid currentColor;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.list{display:grid;gap:10px}
+.d{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.d.ok{background:var(--done);border-color:var(--ball)}
+.d.skip{opacity:.45}
+.d h3{margin:0;font:700 18px/1.25 Barlow,sans-serif}
+.d p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.n{font:700 26px Barlow Condensed,sans-serif;min-width:4.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.n span{font-size:17px;color:var(--soft)}
+.ok .n{color:var(--ballD)}
+.minus{background:transparent;border:2px solid var(--line);color:var(--ink);width:44px;padding:0}
+.plus{background:var(--ball);color:#fff;min-width:64px;font-size:20px}
+.five{background:var(--ink);color:var(--bg)}
+.chk{width:52px;height:52px;padding:0;border-radius:50%;border:3px solid var(--ball);background:transparent;color:#fff;font-size:24px}
+.ok .chk{background:var(--ball)}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ball);transition:width .2s}
+.timer{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer button{background:transparent;border:2px solid var(--blue);color:var(--blue)}
+.timer b{font:700 26px Barlow Condensed,sans-serif;font-variant-numeric:tabular-nums}
+.timer b.late{color:#d61f1f}
+.fin{margin-top:36px;background:var(--ink);color:var(--bg);border-radius:16px;padding:24px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.fin h2{color:var(--bg)}
+.fin p{margin:4px 0 0;opacity:.8}
+.fin button{background:var(--ball);color:#fff}
+.fctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fctl label{font-weight:600}
+input[type=date]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:0;background:var(--bg);color:var(--ink)}
+#logsec{padding-top:48px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stats b{display:block;font:400 clamp(32px,6vw,48px)/1 Graduate,serif;color:var(--ball)}
+.stats div:last-child b{color:var(--blue)}
+.stats span{font:600 17px Barlow Condensed,sans-serif;color:var(--soft)}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead h3{margin:0;font:400 24px Graduate,serif}
+.nav2{background:transparent;border:2px solid var(--line);color:var(--ink);width:44px;padding:0;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk span{text-align:center;font:600 14px Barlow Condensed,sans-serif;color:var(--soft);padding-bottom:4px}
+.day{aspect-ratio:1;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0;font:700 17px Barlow Condensed,sans-serif;display:grid;place-items:center;position:relative}
+.day.full{background:var(--ball);border-color:var(--ball);color:#fff}
+.day.part{background:var(--done);border-color:var(--ball);color:var(--ballD)}
+.day.miss{border-color:var(--blue);color:var(--blue);background:transparent}
+.day.miss::after{content:'';position:absolute;inset:22% 22%;background:linear-gradient(45deg,transparent 46%,currentColor 46% 54%,transparent 54%);opacity:.35}
+.day.fut,.day.pre{color:var(--soft);opacity:.6}
+.day.today{outline:3px solid var(--ink);outline-offset:1px}
+.day:disabled{cursor:default}
+.key span{white-space:nowrap}.key{font-size:14px;color:var(--soft);margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.k{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.k.full{background:var(--ball)}.k.part{background:var(--done);border:1.5px solid var(--ball)}.k.miss{border:1.5px solid var(--blue)}
+.share{margin-top:16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ball);color:#fff;border-radius:16px;padding:18px 20px}
+.share h3{margin:0;font:700 19px Barlow,sans-serif}.share p{margin:2px 0 0;color:#e6edff}
+.sbtns{display:flex;gap:8px}
+.sbtns button{background:#fff;color:var(--ballD)}
+.sbtns button+button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+#ltext{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.5 Barlow,sans-serif}
+dialog{border:0;border-radius:16px;padding:24px;background:var(--bg);color:var(--ink);max-width:360px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+dialog .row button:first-child{background:var(--card);color:var(--ink)}
+dialog .row button:last-child{background:var(--ball);color:#fff}
+@media(max-width:640px){header .wrap{grid-template-columns:1fr}svg.court{max-width:340px;margin:0 auto}.d{grid-template-columns:1fr}.ctl{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Tan Man’s All State Workout</h1>
+   <p class="sub">Tap through every drill. Count your makes as you go — it saves on this phone.</p>
+   <div class="meter" aria-hidden="true"><i id="pbar"></i></div>
+   <div class="mrow"><span id="plabel">0 of 0 drills done</span><b id="ppct">0%</b></div>
+   <div class="hbtns">
+    <button class="tog" id="after" aria-pressed="false">After practice</button>
+    <button id="reset">Start fresh</button>
+   </div>
+  </div>
+  <svg class="court" viewBox="0 0 400 300" role="img" aria-label="Half court showing the five shooting spots">
+   <rect x="0" y="0" width="400" height="300" rx="14" fill="#5b85f0"/>
+   <g fill="none" stroke="#fff" stroke-width="4">
+    <rect x="10" y="10" width="380" height="280" rx="6"/>
+    <rect x="140" y="10" width="120" height="150"/>
+    <circle cx="200" cy="160" r="50"/>
+    <path d="M40 10 V70 A160 160 0 0 0 360 70 V10"/>
+   </g>
+   <rect x="180" y="34" width="40" height="5" fill="#fff"/>
+   <circle cx="200" cy="48" r="9" fill="none" stroke="#ff7a2f" stroke-width="4"/>
+   <g font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="15" text-anchor="middle">
+    <g fill="#0f1420">
+     <circle cx="40" cy="40" r="15"/><circle cx="92" cy="170" r="15"/><circle cx="200" cy="226" r="15"/><circle cx="308" cy="170" r="15"/><circle cx="360" cy="40" r="15"/>
+    </g>
+    <g fill="#fff"><text x="40" y="45">1</text><text x="92" y="175">2</text><text x="200" y="231">3</text><text x="308" y="175">4</text><text x="360" y="45">5</text></g>
+    <g fill="#fff" font-size="14"><text x="66" y="96">corner</text><text x="92" y="203">wing</text><text x="200" y="262">top</text><text x="308" y="203">wing</text><text x="334" y="96">corner</text></g>
+   </g>
+  </svg>
+ </div>
+</header>
+<nav class="band"><div class="wrap" id="nav"></div></nav>
+<main class="band"><div class="wrap" id="app"></div>
+ <div class="wrap">
+  <div class="fin">
+   <div><h2>Done for the day?</h2><p id="last">Finish the workout to log it.</p></div>
+   <div class="fctl"><label for="ldate">Workout day</label><input type="date" id="ldate"><button id="finish">Log workout</button></div>
+  </div>
+ </div>
+ <section class="wrap" id="logsec">
+  <h2>Workout log</h2>
+  <div class="stats">
+   <div><b id="sMonth">0</b><span>days this month</span></div>
+   <div><b id="sStreak">0</b><span>day streak</span></div>
+   <div><b id="sMiss">0</b><span>missed this month</span></div>
+  </div>
+  <div class="cal">
+   <div class="calhead"><button class="nav2" id="prev" aria-label="Previous month">‹</button><h3 id="mname"></h3><button class="nav2" id="next" aria-label="Next month">›</button></div>
+   <div class="grid wk"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+   <div class="grid" id="days"></div>
+   <p class="key"><span><i class="k full"></i>Full workout</span><span><i class="k part"></i>Part of it</span><span><i class="k miss"></i>Missed</span><span>Tap a day to add or remove it</span></p>
+  </div>
+  <div class="share">
+   <div><h3>Send your log to Coach</h3><p>Sends this month’s days and your streak by text.</p></div>
+   <div class="sbtns"><button id="sendlog">Text my log</button><button id="copylog">Copy</button></div>
+  </div>
+  <pre id="ltext" hidden></pre>
+ </section>
+</main>
+<dialog id="dlg"><p id="dmsg"></p><div class="row"><button id="dno">Cancel</button><button id="dyes">Yes</button></div></dialog>
+<script>
+{
+const S=[
+ {id:'warm',name:'Warm up form shooting',items:[
+  {id:'f1',t:'Form shooting in close',d:'5 spots, 5 makes each. Miss two at one spot? Start that spot over.',g:25,after:1},
+  {id:'f2',t:'Pull-up jumpers · round 1',d:'Shot fake, 1 dribble right, pull up. 5 spots, 5 makes.',g:25,gun:1},
+  {id:'f3',t:'Pull-up jumpers · round 2',d:'Jab step, 1 dribble left, pull up. 5 spots, 5 makes.',g:25,gun:1}]},
+ {id:'threes',name:'Catch and shoot 3s',items:[
+  {id:'c1',t:'Catch & shoot 3s · set 1',d:'10 makes at all 5 spots.',g:50,gun:1},
+  {id:'c2',t:'Catch & shoot 3s · set 2',d:'Take a couple minutes’ break first, then do it again.',g:50,gun:1}]},
+ {id:'finish',name:'Finishing',items:[
+  {id:'m1',t:'1-foot Mikans',d:'Make 50. Should take less than a minute.',g:50,timer:60},
+  {id:'m2',t:'2-foot Mikans',d:'Make 50. Should take less than a minute.',g:50,timer:60},
+  {id:'b1',t:'Off the backboard · right side',d:'Make 10. Go fast.',g:10},
+  {id:'b2',t:'Off the backboard · left side',d:'Make 10. Go fast.',g:10}]},
+ {id:'power',name:'Power moves',note:'Start on the elbow. One dribble into a power move, go up off two feet.',items:[
+  {id:'p1',t:'Right elbow · outside hand',d:'1 dribble with your outside hand into a power move. Make 10.',g:10},
+  {id:'p2',t:'Right elbow · inside hand',d:'1 dribble with your inside hand into a power move. Make 10.',g:10},
+  {id:'p3',t:'Left elbow · outside hand',d:'Repeat on the other side. Make 10.',g:10},
+  {id:'p4',t:'Left elbow · inside hand',d:'Make 10.',g:10}]},
+ {id:'handle',name:'Ball handling',note:'Use the mini balls.',items:[
+  {id:'h1',t:'2 ball · same time',d:'Stationary.',g:50},
+  {id:'h2',t:'2 ball · alternate',d:'Stationary.',g:50},
+  {id:'h3',t:'2 ball · windshield wipers',d:'Stationary.',g:50},
+  {id:'h4',t:'2 ball · V dribbles',d:'Forwards and backwards on the hip.',g:50},
+  {id:'h5',t:'High and low pounds',d:'1 ball, full court. High pounds to half court, low pounds to the baseline. Come back with the other hand.'},
+  {id:'h6',t:'Pound dribble → in and out',d:'Full court. Come back with the other hand.'},
+  {id:'h7',t:'Tight and wide crossovers',d:'Tight crossovers to half court, wide crossovers to the baseline.'},
+  {id:'h8',t:'Crossover → between the legs',d:'Full court. Come back starting with the other hand.'},
+  {id:'h9',t:'Crossover → between the legs → behind the back',d:'Down and back.'}]}
+];
+const K='allstate-workout-v1';
+let st={c:{},after:false,last:null,log:{},start:null};
+try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pk=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>dk(new Date());
+if(!st.log)st.log={};
+if(!st.start)st.start=today();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const $=i=>document.getElementById(i);
+const all=S.flatMap(s=>s.items);
+const isSkip=it=>it.after&&st.after;
+const val=it=>st.c[it.id]||0;
+const isDone=it=>it.g?val(it)>=it.g:!!st.c[it.id];
+const timers={};
+
+function row(it){
+ const v=val(it),dn=isDone(it),sk=isSkip(it);
+ const tags=(it.gun?'<span class="tag">Use the gun</span>':'')+(it.after?'<span class="tag">Skip after practice</span>':'');
+ const ctl=it.g
+  ?`<div class="ctl"><button class="minus" data-a="-1" data-i="${it.id}" aria-label="Minus one">−</button><div class="n">${v}<span>/${it.g}</span></div><button class="plus" data-a="1" data-i="${it.id}" aria-label="Add one make">+1</button><button class="five" data-a="5" data-i="${it.id}" aria-label="Add five">+5</button></div>`
+  :`<div class="ctl"><button class="chk" data-a="t" data-i="${it.id}" aria-pressed="${dn}" aria-label="Mark done">${dn?'✓':''}</button></div>`;
+ const tm=it.timer?`<div class="timer"><button data-a="tm" data-i="${it.id}">Start 1:00 timer</button><b id="t-${it.id}">1:00</b></div>`:'';
+ const bar=it.g?`<div class="bar"><i style="width:${Math.min(100,v/it.g*100)}%"></i></div>`:'';
+ return `<div class="d${dn?' ok':''}${sk?' skip':''}" id="r-${it.id}"><div><h3>${it.t}${tags}</h3><p>${it.d}</p></div>${ctl}${tm}${bar}</div>`;
+}
+function render(){
+ $('app').innerHTML=S.map(s=>{
+  const its=s.items.filter(i=>!isSkip(i)),n=its.filter(isDone).length;
+  return `<section id="${s.id}"><h2>${s.name}<small>${n} of ${its.length}</small></h2>${s.note?`<p class="snote">${s.note}</p>`:''}<div class="list">${s.items.map(row).join('')}</div></section>`}).join('');
+ $('nav').innerHTML=S.map(s=>{const its=s.items.filter(i=>!isSkip(i));return `<a href="#${s.id}" class="${its.every(isDone)?'full':''}">${s.name}</a>`}).join('');
+ const live=all.filter(i=>!isSkip(i)),d=live.filter(isDone).length,p=Math.round(d/live.length*100);
+ $('pbar').style.width=p+'%';$('ppct').textContent=p+'%';$('plabel').textContent=`${d} of ${live.length} drills done`;
+ $('after').setAttribute('aria-pressed',st.after);
+ $('last').textContent=st.last?`Last logged: ${st.last}`:'Finish the workout to log it.';
+ for(const id in timers)paint(id);
+}
+function paint(id){const t=timers[id],el=$('t-'+id);if(!el)return;const s=Math.abs(t.left),m=Math.floor(s/60);el.textContent=(t.left<0?'+':'')+m+':'+String(s%60).padStart(2,'0');el.classList.toggle('late',t.left<0);const b=el.previousElementSibling;if(b)b.textContent=t.iv?'Stop':'Start 1:00 timer'}
+function timer(id){
+ const t=timers[id];
+ if(t&&t.iv){clearInterval(t.iv);t.iv=null;paint(id);return}
+ timers[id]={left:60,iv:setInterval(()=>{timers[id].left--;paint(id)},1000)};paint(id);
+}
+let ask=null;
+function confirmBox(msg,fn,yes){$('dmsg').textContent=msg;ask=fn;$('dyes').textContent=yes||'Yes';$('dyes').hidden=!fn;$('dno').textContent=fn?'Cancel':'Close';$('dlg').showModal()}
+$('dno').onclick=()=>$('dlg').close();
+$('dyes').onclick=()=>{$('dlg').close();ask&&ask()};
+$('app').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const id=b.dataset.i,a=b.dataset.a,it=all.find(x=>x.id===id);
+ if(a==='tm')return timer(id);
+ if(a==='t')st.c[id]=!st.c[id];
+ else st.c[id]=Math.max(0,Math.min(it.g,val(it)+ +a));
+ if(it.timer&&isDone(it)&&timers[id]&&timers[id].iv){clearInterval(timers[id].iv);timers[id].iv=null}
+ save();render();
+});
+$('after').onclick=()=>{st.after=!st.after;save();render()};
+$('reset').onclick=()=>confirmBox('Clear all counts and start a new workout?',()=>{st.c={};for(const k in timers){clearInterval(timers[k].iv);delete timers[k]}save();render()});
+const fmt=(k,o)=>pk(k).toLocaleDateString(undefined,o||{weekday:'short',month:'short',day:'numeric'});
+$('ldate').value=today();$('ldate').max=today();
+$('finish').onclick=()=>{
+ const k=$('ldate').value||today();
+ if(k>today())return confirmBox('You can’t log a workout for a day that hasn’t happened yet.');
+ const live=all.filter(i=>!isSkip(i)),d=live.filter(isDone).length,n=live.length;
+ const fin=()=>{st.log[k]={d,n};if(k<st.start)st.start=k;st.last=fmt(k)+` · ${d} of ${n} drills`;st.c={};$('ldate').value=today();save();render();cal();$('logsec').scrollIntoView({behavior:'smooth'})};
+ confirmBox(d<n?`You’ve done ${d} of ${n} drills. Log it for ${fmt(k)} and reset for next time?`:`Great work. Log it for ${fmt(k)} and reset for next time?`,fin);
+};
+
+// Workout log calendar
+let view=new Date();view.setDate(1);
+const isFull=e=>!e.n||e.d>=e.n;
+function streak(){let d=new Date(),n=0;if(!st.log[dk(d)])d.setDate(d.getDate()-1);while(st.log[dk(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function monthStats(y,m){
+ const t=today(),days=new Date(y,m+1,0).getDate();let done=0,miss=0;
+ for(let i=1;i<=days;i++){const k=dk(new Date(y,m,i));if(st.log[k])done++;else if(k<t&&k>=st.start)miss++}
+ return{done,miss};
+}
+function cal(){
+ const y=view.getFullYear(),m=view.getMonth(),t=today(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ $('mname').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let h='';for(let i=0;i<first;i++)h+='<span></span>';
+ for(let i=1;i<=days;i++){
+  const k=dk(new Date(y,m,i)),e=st.log[k];
+  let c=e?(isFull(e)?'full':'part'):k>t?'fut':k<st.start?'pre':k<t?'miss':'';
+  if(k===t)c+=' today';
+  const lab=fmt(k,{weekday:'long',month:'long',day:'numeric'})+(e?(isFull(e)?', full workout':`, ${e.d} of ${e.n} drills`):c.includes('miss')?', missed':'');
+  h+=`<button class="day ${c}" data-k="${k}" ${k>t?'disabled':''} aria-label="${lab}">${i}</button>`;
+ }
+ $('days').innerHTML=h;
+ const now=new Date(),ms=monthStats(now.getFullYear(),now.getMonth());
+ $('sMonth').textContent=ms.done;$('sStreak').textContent=streak();$('sMiss').textContent=ms.miss;
+ const nx=new Date(y,m+1,1);$('next').disabled=nx>now;
+}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('days').addEventListener('click',e=>{
+ const b=e.target.closest('.day');if(!b||b.disabled)return;
+ const k=b.dataset.k,en=st.log[k];
+ if(en)confirmBox(`${fmt(k)}: ${en.n?`${en.d} of ${en.n} drills done`:'workout done'}. Remove this day from the log?`,()=>{delete st.log[k];save();cal()},'Remove');
+ else confirmBox(`No workout logged for ${fmt(k)}. Mark it as a workout day?`,()=>{st.log[k]={d:null,n:null};if(k<st.start)st.start=k;save();cal()},'Mark done');
+});
+function logText(){
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),ms=monthStats(y,m),t=today();
+ const lines=[];
+ for(let i=1;i<=now.getDate();i++){const k=dk(new Date(y,m,i));if(k<st.start&&!st.log[k])continue;const e=st.log[k];
+  lines.push(`${fmt(k)}: ${e?(e.n?(isFull(e)?'✅ full workout':`🟦 ${e.d}/${e.n} drills`):'✅ worked out'):(k===t?'— not yet':'❌ missed')}`)}
+ return `All State Workout log — ${now.toLocaleDateString(undefined,{month:'long'})}\n${ms.done} workout days, ${ms.miss} missed, ${streak()}-day streak\n\n`+lines.join('\n');
+}
+$('sendlog').onclick=async()=>{
+ const txt=logText();
+ if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}
+ location.href='sms:?&body='+encodeURIComponent(txt);
+};
+$('copylog').onclick=async()=>{
+ const txt=logText();
+ try{await navigator.clipboard.writeText(txt);$('copylog').textContent='Copied';setTimeout(()=>$('copylog').textContent='Copy',1600)}
+ catch(e){$('ltext').hidden=false;$('ltext').textContent=txt}
+};
+render();cal();
+}
+</script>
+</body>
+</html>
